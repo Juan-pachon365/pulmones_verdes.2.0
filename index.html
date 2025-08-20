@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Respira Libre - Lo puedo dejar cuando quiera</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: linear-gradient(to right, #a8edea, #fed6e3);
+      color: #333;
+      line-height: 1.6;
+    }
+    header {
+      text-align: center;
+      padding: 2rem;
+      background: url("https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+      color: white;
+    }
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+    }
+    header p {
+      font-size: 1.2rem;
+      font-weight: 300;
+      margin-top: 0.5rem;
+    }
+    section {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #2e8b57;
+      margin-bottom: 1rem;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 0.8rem;
+      margin: 0.5rem 0;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    button {
+      background: #2e8b57;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #246b45;
+    }
+    ul {
+      margin: 1rem 0;
+      padding-left: 1.5rem;
+    }
+    .info-card {
+      background: #f0fff4;
+      padding: 1rem;
+      border-left: 5px solid #2e8b57;
+      border-radius: 10px;
+      margin: 1rem 0;
+    }
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-top: 1rem;
+    }
+    .day {
+      background: #f8f8f8;
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .day:hover {
+      background: #cde8d7;
+    }
+    .highlight {
+      background: #ffb3b3 !important;
+    }
+    .resumen {
+      background: #e6f7ff;
+      padding: 1rem;
+      border-radius: 15px;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Respira Libre</h1>
+    <p>"Lo puedo dejar cuando quiera"</p>
+  </header>
+
+  <!-- Registro -->
+  <section>
+    <h2>Registro</h2>
+    <form id="registroForm">
+      <input type="text" id="nombre" placeholder="Tu nombre" required>
+      <input type="number" id="edad" placeholder="Tu edad" required>
+      <input type="number" id="edadInicio" placeholder="¿Desde qué edad fumas?" required>
+      <textarea id="motivo" placeholder="¿Cuál es tu motivo para dejarlo?" required></textarea>
+      <button type="submit">Guardar Registro</button>
+    </form>
+  </section>
+
+  <!-- Instrucciones -->
+  <section>
+    <h2>Cómo funciona la app</h2>
+    <ul>
+      <li>📌 Registra tu información personal y tu motivo para dejar de fumar.</li>
+      <li>📌 Consulta consejos para combatir la ansiedad y encontrar alternativas.</li>
+      <li>📌 Lleva un registro diario de tus cigarrillos y del dinero gastado.</li>
+      <li>📌 Al final del mes verás un resumen de tu progreso.</li>
+    </ul>
+  </section>
+
+  <!-- Información Motivacional -->
+  <section>
+    <h2>Consejos para tu día</h2>
+    <div class="info-card">🌿 Respira profundo durante 1 minuto cada vez que tengas ansiedad.</div>
+    <div class="info-card">🚶‍♂️ Sal a caminar unos minutos para distraerte del impulso.</div>
+    <div class="info-card">💧 Bebe un vaso de agua cuando tengas ganas de fumar.</div>
+    <div class="info-card">🎶 Escucha tu canción favorita como reemplazo positivo.</div>
+  </section>
+
+  <!-- Calendario -->
+  <section>
+    <h2>Calendario de Consumo</h2>
+    <p>Haz clic en un día para registrar cigarrillos fumados:</p>
+    <div class="calendar" id="calendar"></div>
+    <div class="resumen" id="resumen">
+      <h3>Resumen del mes</h3>
+      <p>Cigarrillos fumados: <span id="totalCigs">0</span></p>
+      <p>Dinero gastado: $<span id="totalDinero">0</span></p>
+      <p id="frase"></p>
+    </div>
+  </section>
+
+  <script>
+    // Generar calendario (30 días)
+    const calendar = document.getElementById("calendar");
+    const dias = 30;
+    let consumo = Array(dias).fill(0);
+
+    for (let i=1; i<=dias; i++){
+      const day = document.createElement("div");
+      day.classList.add("day");
+      day.innerHTML = i;
+      day.addEventListener("click", ()=> {
+        let cigs = prompt("¿Cuántos cigarrillos fumaste el día " + i + "?");
+        cigs = parseInt(cigs) || 0;
+        consumo[i-1] = cigs;
+        if(cigs >= 20){ day.classList.add("highlight"); alert("⚠️ Recuerda tu motivo: ¡puedes con esto!"); }
+        actualizarResumen();
+      });
+      calendar.appendChild(day);
+    }
+
+    function actualizarResumen(){
+      let total = consumo.reduce((a,b)=> a+b, 0);
+      let dinero = total * 500; // Ejemplo: 500 pesos por cigarrillo
+      document.getElementById("totalCigs").innerText = total;
+      document.getElementById("totalDinero").innerText = dinero;
+      let frases = [
+        "Con ese dinero podrías pagar una cena especial 🍽️",
+        "Podrías comprar ropa nueva 👕",
+        "Ese dinero podría ser un ahorro para tu futuro 💰",
+        "Piensa en todo lo que ganarías dejando de fumar 💡"
+      ];
+      document.getElementById("frase").innerText = frases[Math.floor(Math.random()*frases.length)];
+    }
+  </script>
+</body>
+</html>
